@@ -1,0 +1,26 @@
+[
+    {
+        "event_id": 1,
+        "name": "Tornado",
+        "description": "A tornado approaching a rural town.",
+        "location": "Oklahoma",
+        "weather": "Stormy",
+        "time": "Afternoon"
+    },
+    {
+        "event_id": 2,
+        "name": "Flood",
+        "description": "A flooded residential neighborhood.",
+        "location": "Urban area",
+        "weather": "Rainy",
+        "time": "Morning"
+    },
+    {
+        "event_id": 3,
+        "name": "Wildfire",
+        "description": "A wildfire spreading through a forest.",
+        "location": "Mountain forest",
+        "weather": "Dry",
+        "time": "Evening"
+    }
+]
