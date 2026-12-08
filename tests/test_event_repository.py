@@ -10,16 +10,18 @@ def create_test_events(tmp_path):
             "name": "Tornado",
             "description": "A tornado event",
             "location": "Oklahoma",
-            "weather": "Stormy",
-            "time": "Afternoon"
+            "date": "2026-05-14",
+            "time": "Afternoon",
+            "context": {"weather": "Stormy"}
         },
         {
             "event_id": 2,
             "name": "Flood",
             "description": "A flood event",
             "location": "Texas",
-            "weather": "Rainy",
-            "time": "Morning"
+            "date": "2026-04-02",
+            "time": "Morning",
+            "context": {"weather": "Rainy"}
         }
     ]
 

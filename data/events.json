@@ -4,23 +4,41 @@
         "name": "Tornado",
         "description": "A tornado approaching a rural town.",
         "location": "Oklahoma",
-        "weather": "Stormy",
-        "time": "Afternoon"
+        "date": "2026-05-14",
+        "time": "Afternoon",
+        "context": {
+            "weather": "Stormy with dark supercell clouds",
+            "season": "Spring",
+            "lighting": "Dim, greenish storm light",
+            "environment": "Flat farmland with scattered houses"
+        }
     },
     {
         "event_id": 2,
         "name": "Flood",
         "description": "A flooded residential neighborhood.",
         "location": "Urban area",
-        "weather": "Rainy",
-        "time": "Morning"
+        "date": "2026-04-02",
+        "time": "Morning",
+        "context": {
+            "weather": "Heavy rain",
+            "season": "Spring",
+            "lighting": "Overcast, diffuse daylight",
+            "environment": "Suburban streets lined with houses and parked cars"
+        }
     },
     {
         "event_id": 3,
         "name": "Wildfire",
         "description": "A wildfire spreading through a forest.",
         "location": "Mountain forest",
-        "weather": "Dry",
-        "time": "Evening"
+        "date": "2026-08-21",
+        "time": "Evening",
+        "context": {
+            "weather": "Hot, dry and windy",
+            "season": "Summer",
+            "lighting": "Orange glow from the fire under a smoky sky",
+            "environment": "Steep slopes covered in pine trees"
+        }
     }
 ]

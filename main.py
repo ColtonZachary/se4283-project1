@@ -28,11 +28,18 @@ def main():
 
     event = event_manager.get_event(event_id)
 
-    if not event_manager.validate_event(event):
-        raise ValueError("Invalid event information")
+    errors = event_manager.get_validation_errors(event)
+    if errors:
+        raise ValueError("Invalid event information: " + "; ".join(errors))
 
     # Select generation group
     group = input("Select generation group (A, B, or C): ").upper()
+
+    if group in ("B", "C") and not event_manager.has_context(event):
+        raise ValueError(
+            f"Group {group} needs contextual information, "
+            f"but event {event_id} has none"
+        )
 
     # Create appropriate generator
     generator = GeneratorFactory.create_generator(
