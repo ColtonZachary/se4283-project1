@@ -10,6 +10,7 @@ import io
 import json
 import os
 import re
+import time
 from pathlib import Path
 
 from PIL import Image
@@ -45,10 +46,25 @@ def _write_atomic(path, data):
     temp_path = path.with_name(path.name + ".tmp")
     try:
         temp_path.write_bytes(data)
-        os.replace(temp_path, path)
+        _replace(temp_path, path)
     except OSError:
         _delete_quietly(temp_path)
         raise
+
+
+def _replace(source, target, attempts=5, delay_seconds=0.1):
+    """os.replace, retried because Windows refuses while a file is open.
+
+    OneDrive or the GUI may hold a file open for a moment.
+    """
+    for attempt in range(1, attempts + 1):
+        try:
+            os.replace(source, target)
+            return
+        except PermissionError:
+            if attempt == attempts:
+                raise
+            time.sleep(delay_seconds)
 
 
 def _delete_quietly(path):
@@ -102,6 +118,8 @@ class DatasetStore:
         matches = []
 
         for record in self.get_records():
+            if not isinstance(record, dict):
+                continue  # reported by the dataset validator
             if event_id is not None and record.get("event_id") != event_id:
                 continue
             if group is not None and record.get("group") != group:

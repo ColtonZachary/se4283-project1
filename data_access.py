@@ -6,7 +6,7 @@ class EventRepository:
         self.file_path = file_path
 
     def get_all_events(self):
-        with open(self.file_path, "r") as file:
+        with open(self.file_path, "r", encoding="utf-8") as file:
             return json.load(file)
 
     def get_event(self, event_id):
