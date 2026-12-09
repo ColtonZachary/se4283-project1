@@ -193,6 +193,16 @@ class DatasetStore:
 
         return record
 
+    def normalize_stored_image(self, filename):
+        """Rewrite an image already in the dataset as RGB PNG."""
+        path = self.get_image_path(filename)
+        try:
+            _write_atomic(path, normalize_image(path.read_bytes()))
+        except OSError as error:
+            raise DatasetError(
+                f"Could not convert {filename}: {error}"
+            ) from error
+
     def _unique_id(self, result, records):
         """{event_id}_{group}_{timestamp}, numbered if already taken."""
         timestamp = re.sub(r"[^0-9T]", "", result.created_at)

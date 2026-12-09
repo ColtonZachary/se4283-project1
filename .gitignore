@@ -3,5 +3,9 @@ __pycache__/
 venv/
 .env
 logs/
+# Generated dataset: shared outside Git
+data/images/
+data/metadata.json
+data/*.tmp
 .vscode/
 .DS_Store
