@@ -1,24 +1,13 @@
 import sys
-from pathlib import Path
 
 from ai_client import AIServiceError, create_ai_client
 from config import ConfigError, load_config
 from data_access import EventRepository
+from dataset_store import DatasetError, DatasetStore
 from event_manager import EventManager
 from generator_factory import GeneratorFactory
 from logging_setup import configure_logging
 from prompt_builder import PromptBuilder
-
-# Temporary location until dataset storage (step 4) is implemented.
-OUTPUT_DIR = Path("output")
-
-
-def save_image(image_bytes, event_id, group, created_at, suffix=""):
-    OUTPUT_DIR.mkdir(exist_ok=True)
-    timestamp = created_at.replace(":", "").replace("-", "")
-    path = OUTPUT_DIR / f"{event_id}_{group}_{timestamp}{suffix}.png"
-    path.write_bytes(image_bytes)
-    return path
 
 
 def main():
@@ -68,6 +57,14 @@ def main():
         )
         return 1
 
+    # Check the dataset is readable before spending time on AI calls
+    dataset_store = DatasetStore.from_config(config)
+    try:
+        dataset_store.get_records()
+    except DatasetError as error:
+        print(f"Dataset error: {error}")
+        return 1
+
     # Connect to the AI service
     try:
         ai_client = create_ai_client(config)
@@ -92,19 +89,19 @@ def main():
         print(f"Details are in {config['logging']['log_file']}")
         return 1
 
-    image_path = save_image(
-        result.image, result.event_id, result.group, result.created_at
-    )
+    try:
+        record = dataset_store.save(result, event)
+    except DatasetError as error:
+        print(f"\nThe image was generated but could not be saved: {error}")
+        print(f"Details are in {config['logging']['log_file']}")
+        return 1
 
     print("\nGeneration Result:")
     print("------------------")
     print(f"Group: {result.group}")
 
-    if result.initial_prompt:
-        initial_path = save_image(
-            result.initial_image, result.event_id, result.group,
-            result.created_at, suffix="_initial"
-        )
+    if record["initial_filename"]:
+        initial_path = dataset_store.get_image_path(record["initial_filename"])
         print(f"Initial prompt: {result.initial_prompt}")
         print(f"Initial image: {initial_path}")
         print(f"Feedback: {result.feedback}")
@@ -112,7 +109,7 @@ def main():
     else:
         print(f"Prompt: {result.prompt}")
 
-    print(f"Image: {image_path}")
+    print(f"Image: {dataset_store.get_image_path(record['filename'])}")
     return 0
 
 

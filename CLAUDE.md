@@ -30,13 +30,14 @@ The pipeline is: `EventRepository` → `EventManager` → `GeneratorFactory` →
 | [ai_client.py](ai_client.py) | `AIClient` interface + `HuggingFaceClient` (`generate_image` → PNG bytes, `generate_text`, `analyze_image`); `call_with_retry` does 1 attempt + 3 retries |
 | [prompt_builder.py](prompt_builder.py) | `PromptBuilder`: Group A prompt, LLM requests for B (write prompt) and C (analyze image, revise prompt), template fallback, LLM output cleanup |
 | [image_generator.py](image_generator.py) | `GenerationResult` + Group A/B/C generators. A: template prompt → image. B: LLM prompt → image. C: B → vision feedback → LLM revision → second image (one cycle) |
+| [dataset_store.py](dataset_store.py) | `DatasetStore`: saves images as RGB PNG in `data/images/` plus records in `data/metadata.json` (all-or-nothing), and reads/filters records. Paths are set in `config.json` |
 | [generator_factory.py](generator_factory.py) | Maps `"A"/"B"/"C"` to a generator class; raises `ValueError` otherwise |
 | [main.py](main.py) | CLI entry point |
 | [frontend/](frontend/), [backend/](backend/) | GUI/backend stubs (empty files for now) |
 | [data/](data/) | `events.json` sample events, `metadata.json` dataset metadata |
 | [tests/](tests/) | pytest suites, one per component |
 
-**Prototype status:** generators take an `AIClient` and return a `GenerationResult` (image bytes, prompt, and for Group C also `initial_prompt`, `initial_image`, `feedback`). All prompt and LLM-request wording lives in `PromptBuilder`. `main.py` saves images to a temporary gitignored `output/` folder; dataset storage, metadata, browsing, and validation are not implemented yet. Tests must never hit the network: use a fake `AIClient` (see `tests/test_image_generator.py`) or inject a fake `inference_client` (see `tests/test_ai_client.py`). Image storage, dataset browsing/filtering, and validation are not implemented yet.
+**Prototype status:** generators take an `AIClient` and return a `GenerationResult` (image bytes, prompt, and for Group C also `initial_prompt`, `initial_image`, `feedback`). All prompt and LLM-request wording lives in `PromptBuilder`. `main.py` saves results through `DatasetStore`. Dataset validation and the GUI are not implemented yet. Tests must never hit the network: use a fake `AIClient` (see `tests/test_image_generator.py`) or inject a fake `inference_client` (see `tests/test_ai_client.py`). Image storage, dataset browsing/filtering, and validation are not implemented yet.
 
 ## Requirements to keep in mind (from the SRS)
 
