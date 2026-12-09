@@ -61,17 +61,46 @@ def test_context_prompt_requires_context():
         builder.build_context_prompt(event)
 
 
-def test_revise_prompt():
+def test_prompt_request_includes_event_and_context():
+    request = PromptBuilder().build_prompt_request(make_event())
+
+    for expected in ("A tornado touching down", "Oklahoma", "2026-05-14",
+                     "Afternoon", "Stormy", "Spring"):
+        assert expected in request
+
+
+def test_analysis_instructions_include_event_and_context():
+    instructions = PromptBuilder().build_analysis_instructions(make_event())
+
+    assert "A tornado touching down" in instructions
+    assert "Stormy" in instructions
+
+
+def test_revision_request():
     builder = PromptBuilder()
 
     original_prompt = "Generate an image of a tornado."
     feedback = "The tornado should be larger and more realistic."
 
-    revised_prompt = builder.revise_prompt(
+    request = builder.build_revision_request(
+        make_event(),
         original_prompt,
         feedback
     )
 
-    assert isinstance(revised_prompt, str)
-    assert revised_prompt != original_prompt
-    assert feedback in revised_prompt
+    assert original_prompt in request
+    assert feedback in request
+    assert "Oklahoma" in request
+
+
+@pytest.mark.parametrize("raw, expected", [
+    ("A funnel cloud", "A funnel cloud"),
+    ('  "A funnel cloud"  ', "A funnel cloud"),
+    ("Prompt: A funnel cloud", "A funnel cloud"),
+    ("Revised prompt: 'A funnel cloud'", "A funnel cloud"),
+    ("Image generation prompt: A funnel cloud", "A funnel cloud"),
+    ("", ""),
+    (None, ""),
+])
+def test_clean_llm_prompt(raw, expected):
+    assert PromptBuilder.clean_llm_prompt(raw) == expected

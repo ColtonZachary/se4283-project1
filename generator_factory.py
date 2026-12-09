@@ -8,7 +8,7 @@ from image_generator import (
 class GeneratorFactory:
 
     @staticmethod
-    def create_generator(group, prompt_builder):
+    def create_generator(group, prompt_builder, ai_client):
 
         generators = {
             "A": GroupAGenerator,
@@ -19,4 +19,4 @@ class GeneratorFactory:
         if group not in generators:
             raise ValueError("Invalid generation group")
 
-        return generators[group](prompt_builder)
+        return generators[group](prompt_builder, ai_client)

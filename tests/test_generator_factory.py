@@ -9,33 +9,24 @@ from image_generator import (
     GroupCGenerator
 )
 
+AI_CLIENT = object()  # the factory only passes it through
 
-def test_create_group_a_generator():
+
+@pytest.mark.parametrize("group, expected", [
+    ("A", GroupAGenerator),
+    ("B", GroupBGenerator),
+    ("C", GroupCGenerator),
+])
+def test_create_generator(group, expected):
     builder = PromptBuilder()
 
-    generator = GeneratorFactory.create_generator("A", builder)
+    generator = GeneratorFactory.create_generator(group, builder, AI_CLIENT)
 
-    assert isinstance(generator, GroupAGenerator)
-
-
-def test_create_group_b_generator():
-    builder = PromptBuilder()
-
-    generator = GeneratorFactory.create_generator("B", builder)
-
-    assert isinstance(generator, GroupBGenerator)
-
-
-def test_create_group_c_generator():
-    builder = PromptBuilder()
-
-    generator = GeneratorFactory.create_generator("C", builder)
-
-    assert isinstance(generator, GroupCGenerator)
+    assert type(generator) is expected
+    assert generator.prompt_builder is builder
+    assert generator.ai_client is AI_CLIENT
 
 
 def test_create_invalid_generator():
-    builder = PromptBuilder()
-
     with pytest.raises(ValueError):
-        GeneratorFactory.create_generator("D", builder)
+        GeneratorFactory.create_generator("D", PromptBuilder(), AI_CLIENT)
