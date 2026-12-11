@@ -24,7 +24,8 @@ def test_build_basic_prompt():
     prompt = builder.build_basic_prompt(make_event())
 
     assert isinstance(prompt, str)
-    assert "A tornado touching down" in prompt
+    assert "a tornado touching down" in prompt
+    assert "A tornado touching down" not in prompt
     assert "Oklahoma" in prompt
     assert "2026-05-14" in prompt
     assert "Afternoon" in prompt
@@ -45,10 +46,36 @@ def test_build_context_prompt():
     prompt = builder.build_context_prompt(make_event())
 
     assert isinstance(prompt, str)
-    assert "A tornado touching down" in prompt
+    assert "a tornado touching down" in prompt
+    assert "A tornado touching down" not in prompt
     assert "Oklahoma" in prompt
     assert "Stormy" in prompt
     assert "Spring" in prompt
+
+
+def test_prompts_lowercase_description_first_letter():
+    builder = PromptBuilder()
+
+    event = make_event()
+    event["description"] = "Tornado approaching a rural town"
+
+    basic = builder.build_basic_prompt(event)
+    context = builder.build_context_prompt(event)
+
+    assert "depicting tornado approaching" in basic
+    assert "depicting tornado approaching" in context
+
+
+def test_prompts_keep_already_lowercase_description():
+    builder = PromptBuilder()
+
+    event = make_event()
+    event["description"] = "a tornado touching down"
+
+    assert "depicting a tornado touching down" in \
+        builder.build_basic_prompt(event)
+    assert "depicting a tornado touching down" in \
+        builder.build_context_prompt(event)
 
 
 def test_context_prompt_requires_context():
