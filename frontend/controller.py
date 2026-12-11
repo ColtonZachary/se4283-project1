@@ -140,7 +140,7 @@ class AppController:
 
             errors = manager.get_validation_errors(event)
             event_id = event.get("event_id")
-            if event_id and event_id in seen:
+            if event_id not in (None, "") and event_id in seen:
                 errors.append(f"Another event already uses ID {event_id}")
             seen.append(event_id)
             rows.append(EventRow(event, errors, manager.has_context(event)))

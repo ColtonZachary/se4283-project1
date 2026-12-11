@@ -115,6 +115,16 @@ def test_duplicate_ids_and_non_events_are_flagged(controller, tmp_path):
 
 
 @pytest.mark.parametrize("content", ["[ broken", '{"a": 1}', None])
+def test_duplicate_zero_ids_are_flagged(controller, tmp_path):
+    path = tmp_path / "zero.json"
+    path.write_text(json.dumps([make_event(0), make_event(0)]))
+
+    rows = controller.load_events(path)
+
+    assert [bool(row.errors) for row in rows] == [False, True]
+    assert "Another event already uses ID 0" in rows[1].errors
+
+
 def test_bad_events_file_keeps_previous_one(controller, tmp_path, content,
                                             events_file):
     path = tmp_path / "bad.json"

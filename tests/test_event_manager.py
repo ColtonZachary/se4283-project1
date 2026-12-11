@@ -73,6 +73,26 @@ def test_validate_event_missing_description(tmp_path):
         manager.get_validation_errors(invalid_event)
 
 
+def test_validate_event_with_zero_id(tmp_path):
+    manager = create_test_manager(tmp_path)
+
+    event = make_event(event_id=0)
+
+    assert manager.validate_event(event) is True
+    assert manager.get_validation_errors(event) == []
+
+
+def test_validate_event_missing_id(tmp_path):
+    manager = create_test_manager(tmp_path)
+
+    for missing in (None, ""):
+        invalid_event = make_event(event_id=missing)
+
+        assert manager.validate_event(invalid_event) is False
+        assert "Missing required field: event_id" in \
+            manager.get_validation_errors(invalid_event)
+
+
 def test_validate_event_missing_date(tmp_path):
     manager = create_test_manager(tmp_path)
 
