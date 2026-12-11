@@ -33,7 +33,7 @@ class EventManager:
         errors = []
 
         for field in self.REQUIRED_FIELDS:
-            if field not in event or not event[field]:
+            if event.get(field) in (None, ""):
                 errors.append(f"Missing required field: {field}")
 
         date = event.get("date")
