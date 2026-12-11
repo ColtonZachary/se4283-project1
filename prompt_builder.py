@@ -42,12 +42,20 @@ class PromptBuilder:
 
         return "\n".join(lines)
 
+    @staticmethod
+    def _lowercase_first(text):
+        """Lower-case the first letter so text reads mid-sentence."""
+        if not text:
+            return text
+        return text[0].lower() + text[1:]
+
     # --- Group A -----------------------------------------------------------
 
     def build_basic_prompt(self, event):
         """Group A: basic event information only, no context."""
         return (
-            f"Generate an image depicting {event['description']} "
+            f"Generate an image depicting "
+            f"{self._lowercase_first(event['description'])} "
             f"Location: {event['location']}. "
             f"Date: {event['date']}. "
             f"Time of day: {event['time']}."
@@ -65,7 +73,8 @@ class PromptBuilder:
         )
 
         return (
-            f"Generate a realistic image depicting {event['description']} "
+            f"Generate a realistic image depicting "
+            f"{self._lowercase_first(event['description'])} "
             f"Location: {event['location']}. "
             f"Date: {event['date']}. "
             f"Time of day: {event['time']}. "
