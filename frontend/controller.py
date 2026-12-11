@@ -198,7 +198,7 @@ def describe_error(error):
         logger.error("%s", error)
         return (
             f"The AI service could not complete the request. {error}\n"
-            "Check your internet connection and Hugging Face token, then try "
+            "Check your internet connection and API key, then try "
             "again. Saved images can still be browsed and validated. "
             "Details are in logs/errors.log."
         )
