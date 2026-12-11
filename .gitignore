@@ -9,3 +9,6 @@ data/metadata.json
 data/*.tmp
 .vscode/
 .DS_Store
+# Generated test output: must not be committed
+pytest-output.txt
+pytest-results.xml
